@@ -38,21 +38,11 @@ void generate(const Song& song) {
 
     const int tempo = 60000000 / song.bpm;
     Bytes track = {
-        0,
-        0xff,
-        0x51,
-        3, // Темп в микросекундах на четверть
+        0, 0xff, 0x51, 3,                       // Темп в микросекундах на четверть
         static_cast<unsigned char>(tempo >> 16),
         static_cast<unsigned char>(tempo >> 8),
         static_cast<unsigned char>(tempo),
-        0,
-        0xff,
-        0x58,
-        4,
-        4,
-        2,
-        24,
-        8 // Размер 4/4
+        0, 0xff, 0x58, 4, 4, 2, 24, 8          // Размер 4/4
     };
 
     mt19937 random(song.seed);
@@ -79,24 +69,11 @@ void generate(const Song& song) {
 
     // Перед данными трека записываем его длину старшим байтом вперёд.
     saveFile("composition.mid", [&](ostream& out) {
-        const unsigned char header[] = {'M',
-                                        'T',
-                                        'h',
-                                        'd',
-                                        0,
-                                        0,
-                                        0,
-                                        6,
-                                        0,
-                                        0,
-                                        0,
-                                        1,
-                                        ticksPerBeat >> 8,
-                                        ticksPerBeat & 255,
-                                        'M',
-                                        'T',
-                                        'r',
-                                        'k'};
+        const unsigned char header[] = {
+            'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1,
+            ticksPerBeat >> 8, ticksPerBeat & 255,
+            'M', 'T', 'r', 'k'
+        };
         out.write(reinterpret_cast<const char*>(header), sizeof(header));
         for (int shift : {24, 16, 8, 0}) {
             out.put(static_cast<char>((track.size() >> shift) & 255));
