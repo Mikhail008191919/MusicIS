@@ -1,0 +1,8 @@
+/main
+/build/
+/.music.lock
+/auth.bin
+/catalog.bin
+/selection.bin
+/composition.mid
+/*.tmp.*

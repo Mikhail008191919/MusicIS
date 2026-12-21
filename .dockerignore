@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!Makefile
+!src/
+!src/*.cpp
+!src/*.hpp
