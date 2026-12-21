@@ -47,7 +47,7 @@ static string password(const char* prompt) {
 }
 
 // Создание auth.bin при первом запуске и проверка пароля при входе.
-bool login() {
+bool login(const function<string(const char*)>& request) {
     const string path = "auth.bin";
     Salt salt{};
     Hash expected{};
@@ -55,14 +55,14 @@ bool login() {
         if (filesystem::exists(catalog) || filesystem::exists(selection))
             throw runtime_error(
                 "Нет файла учётных данных. Восстановите его из резервной копии.");
-        string p = password("Задайте пароль (8–128 печатных символов ASCII): ");
+        string p = request("Задайте пароль (8–128 печатных символов ASCII): ");
         bool printable = all_of(p.begin(), p.end(),
                                 [](unsigned char c) { return c >= 32 && c <= 126; });
         if (p.size() < 8 || p.size() > 128 || !printable) {
             cout << "Пароль должен содержать 8–128 печатных символов ASCII.\n";
             return false;
         }
-        if (p != password("Повторите пароль: ")) {
+        if (p != request("Повторите пароль: ")) {
             cout << "Пароли при настройке различаются.\n";
             return false;
         }
@@ -84,6 +84,8 @@ bool login() {
             in.peek() != EOF || in.bad())
             throw runtime_error("Ошибка чтения учётных данных.");
     }
-    auto actual = derive(password("Пароль для входа: "), salt);
+    auto actual = derive(request("Пароль для входа: "), salt);
     return CRYPTO_memcmp(expected.data(), actual.data(), actual.size()) == 0;
 }
+
+bool login() { return login(password); }

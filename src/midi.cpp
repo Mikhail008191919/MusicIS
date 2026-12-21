@@ -24,7 +24,8 @@ static void appendNote(Bytes& track, int delay, int status, int pitch, int veloc
 }
 
 // Один трек MIDI с отдельными каналами мелодии и аккордов.
-void generate(const Song& song) {
+vector<int> generate(const Song& song, const string& path) {
+    vector<int> melody;
     validate(song);
     const int major[] = {0, 2, 4, 5, 7, 9, 11};
     const int minor[] = {0, 2, 3, 5, 7, 8, 10};
@@ -58,6 +59,7 @@ void generate(const Song& song) {
                 degree = 0;
             }
             const int melodyNote = pitch(degree);
+            melody.push_back(melodyNote);
             appendNote(track, 0, 0x90, melodyNote, 88);
             appendNote(track, ticksPerBeat, 0x80, melodyNote, 0);
         }
@@ -68,7 +70,7 @@ void generate(const Song& song) {
     track.insert(track.end(), {0, 0xff, 0x2f, 0});
 
     // Перед данными трека записываем его длину старшим байтом вперёд.
-    saveFile("composition.mid", [&](ostream& out) {
+    saveFile(path, [&](ostream& out) {
         const unsigned char header[] = {
             'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1,
             ticksPerBeat >> 8, ticksPerBeat & 255,
@@ -80,4 +82,5 @@ void generate(const Song& song) {
         }
         out.write(reinterpret_cast<const char*>(track.data()), track.size());
     });
+    return melody;
 }

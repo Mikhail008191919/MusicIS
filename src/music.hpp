@@ -21,7 +21,8 @@ void saveFile(const std::string& path,
               const std::function<void(std::ostream&)>& fill);
 void writeCatalog(const std::string& path,
                   const std::function<void(std::ostream&)>& fill);
-void generate(const Song& song);
+std::vector<int> generate(const Song& song, const std::string& path = "composition.mid");
+bool login(const std::function<std::string(const char*)>& request);
 bool login();
 bool lookup(const std::string& title, Song& found);
 void updateCatalog(const std::string& oldTitle, const Song* replacement);
